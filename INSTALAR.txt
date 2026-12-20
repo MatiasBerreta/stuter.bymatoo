@@ -1,0 +1,35 @@
+STUTER.byMatoo - Instalacion en Windows (Ableton Live 12)
+==========================================================
+
+1. Cerra Ableton.
+2. Copia la carpeta "STUTER_BYMATOO.vst3" (la carpeta entera) en:
+       C:\Program Files\Common Files\VST3
+3. Abri Ableton > Settings (Ctrl + ,) > Plug-Ins:
+       - Activa "Use VST3 Plug-In System Folders"
+       - Toca "Rescan"
+4. En el Browser: Plug-Ins > VST3 > Matoo > STUTER.byMatoo
+
+Uso
+---
+1. Pone STUTER en cualquier pista de audio (el audio de la pista pasa sin tocar).
+2. Solta un sonido en la pantalla (desde el Explorador de Windows) o toca CARGAR.
+   Kick, snare, vocal, un loop: lo que sueltes ya es un fill y suena enseguida.
+3. GRILLA: 1/2 a 1/32, con tresillos (1/12 y 1/24). Siempre a tempo con Ableton
+   (SYNC prendido). Con SYNC apagado usas el BPM que escribas.
+   CORTE te dice cuanto dura cada repeticion.
+4. LARGO: el fill dura 1/4, 1/2, 1, 2 o 4 compases.
+5. RAMPA: x2, x4 o x8 duplica la velocidad por etapas (1/8 -> 1/16 -> 1/32): el roll
+   clasico de build. TONO hace que suba (o baje) hasta 12 semitonos a lo largo del fill.
+6. GOLPE < >: elegis que golpe del sonido se repite (si el sonido tiene varios).
+7. FADE IN / FADE OUT: de gate seco a eco suave, siempre sin clicks.
+   ESTEREO: cada repeticion va alternando izquierda y derecha.
+8. Clic en la pantalla (o RESULTADO): escuchas el fill. ORIGINAL: el sonido sin tocar.
+9. ARRASTRA la pantalla a una pista de Ableton: queda el clip del fill en el arreglo.
+   EXPORTAR guarda el WAV y te abre la carpeta.
+   Los WAV quedan en Documentos\STUTER.byMatoo.
+
+Notas
+-----
+- Todo se procesa al soltar o cambiar algo (offline): no agrega latencia.
+- Al reabrir el proyecto vuelve el ultimo sonido con los mismos ajustes (si el archivo
+  sigue en su lugar).

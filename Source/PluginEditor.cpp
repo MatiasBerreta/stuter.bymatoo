@@ -374,6 +374,8 @@ StuterEditor::StuterEditor (StuterProcessor& p)
     addChildComponent (bpm);
     bpmA = std::make_unique<SA> (proc.apvts, "bpm", bpm);
     bpm.setNumDecimalPlacesToDisplay (1);
+    bpm.setColour (juce::Slider::textBoxTextColourId, col::yellow);
+    bpm.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
 
     hitPrev.getProperties().set ("tri", -1);
     hitNext.getProperties().set ("tri", 1);
@@ -411,7 +413,7 @@ StuterEditor::StuterEditor (StuterProcessor& p)
     pitch.setDoubleClickReturnValue (true, 0.0);
 
     if (! proc.hasSource())
-        status = u8 ("Solt\xc3\xa1 un sonido en la pantalla o toc\xc3\xa1 CARGAR");
+        status = u8 ("Solt\xc3\xa1 un sonido o toc\xc3\xa1 CARGAR");
     else
         status = proc.getSourceFile().getFileName();
     setSize (980, 640);
@@ -579,7 +581,8 @@ void StuterEditor::paint (juce::Graphics& g)
     caption (g, u8 ("ESCUCHAR"), playOrig.getX(), 460);
 
     const auto& rd = proc.getRender();
-    readout (g, sliceBox, juce::String (rd.sliceMs, rd.sliceMs < 100.0 ? 1 : 0) + " ms");
+    const double sliceMs = stuter::gridBeats (choice ("grid")) * 60000.0 / std::max (1.0, proc.effectiveBpm());
+    readout (g, sliceBox, (sliceMs < 100.0 ? juce::String (sliceMs, 1) : juce::String (juce::roundToInt (sliceMs))) + " ms");
     const int len = choice ("length");
     readout (g, lenBox, stuter::lengthNames()[len]);
     if (proc.bpmFromHost())
@@ -668,5 +671,5 @@ void StuterEditor::resized()
     stereo.setBounds (kx, 478, ks, ks);
     pitch.setBounds (kx + 74, 478, ks, ks);
 
-    statusArea = { 392, getHeight() - 82, W - 392 - 360, 46 };
+    statusArea = { 392, getHeight() - 82, W - 392 - 330, 46 };
 }

@@ -386,6 +386,17 @@ StuterEditor::StuterEditor (StuterProcessor& p)
     addAndMakeVisible (hitPrev);
     addAndMakeVisible (hitNext);
 
+    // KEY: OFF, C, C# ... B (da la vuelta)
+    keyPrev.getProperties().set ("tri", -1);
+    keyNext.getProperties().set ("tri", 1);
+    for (auto* b : { &keyPrev, &keyNext })
+    {
+        b->setTooltip (u8 ("KEY: afina el zumbido de las repeticiones r\xc3\xa1pidas (rampa o grilla corta) a esta nota"));
+        addAndMakeVisible (b);
+    }
+    keyPrev.onClick = [this] { const int n = stuter::keyNames().size(); setChoice ("key", (choice ("key") + n - 1) % n); };
+    keyNext.onClick = [this] { const int n = stuter::keyNames().size(); setChoice ("key", (choice ("key") + 1) % n); };
+
     for (auto* b : { &playOrig, &playRes })
     {
         b->getProperties().set ("play", true);
@@ -496,6 +507,7 @@ void StuterEditor::timerCallback()
     playOrig.setToggleState (proc.playing() == StuterProcessor::kOriginal, juce::dontSendNotification);
     playRes.setToggleState (proc.playing() == StuterProcessor::kResult, juce::dontSendNotification);
     repaint (sliceBox.getUnion (lenBox).getUnion (bpmBox).getUnion (hitBox).expanded (4));
+    repaint (keyBox.withY (keyBox.getY() - 18).withHeight (keyBox.getHeight() + 22).expanded (40, 0));
     wave.repaint();
 }
 
@@ -589,6 +601,13 @@ void StuterEditor::paint (juce::Graphics& g)
         readout (g, bpmBox, juce::String (proc.effectiveBpm(), 1));
     readout (g, hitBox, proc.hasSource() ? juce::String (rd.hitUsed + 1) + " / " + juce::String (rd.numHits) : "-", proc.hasSource());
 
+    const int key = choice ("key");
+    readout (g, keyBox, stuter::keyNames()[key], key > 0);
+    juce::String keyCap ("KEY");
+    if (key > 0 && proc.hasSource())
+        keyCap << (rd.buzzHz > 0.0 ? u8 (" \xc2\xb7 ") + juce::String (juce::roundToInt (rd.buzzHz)) + " Hz" : juce::String (u8 (" \xc2\xb7 sin zumbido")));
+    caption (g, keyCap, keyPrev.getX(), 460, 150);
+
     // perillas: nombre y valor
     auto knobCaption = [&] (juce::Slider& s, const juce::String& name, const juce::String& value)
     {
@@ -657,12 +676,15 @@ void StuterEditor::resized()
     // fila 2: rampa · golpe · escuchar
     x = 44;
     const int y2 = 476;
-    for (auto* b : rampBtns) { b->setBounds (x, y2, 50, h); x += 54; }
+    for (auto* b : rampBtns) { b->setBounds (x, y2, 44, h); x += 48; }
     hitPrev.setBounds (x + 14, y2, 30, h);
     hitBox = { hitPrev.getRight() + 4, y2, 70, h };
     hitNext.setBounds (hitBox.getRight() + 4, y2, 30, h);
-    playOrig.setBounds (hitNext.getRight() + 18, y2, 124, h);
-    playRes.setBounds (playOrig.getRight() + 8, y2, 136, h);
+    playOrig.setBounds (hitNext.getRight() + 14, y2, 108, h);
+    playRes.setBounds (playOrig.getRight() + 6, y2, 120, h);
+    keyPrev.setBounds (playRes.getRight() + 18, y2, 28, h);
+    keyBox = { keyPrev.getRight() + 4, y2, 50, h };
+    keyNext.setBounds (keyBox.getRight() + 4, y2, 28, h);
 
     // perillas 2 x 2 a la derecha
     const int kx = W - 44 - 2 * 66 - 8, ks = 60;

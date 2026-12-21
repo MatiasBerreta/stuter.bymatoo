@@ -24,6 +24,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout StuterProcessor::createLayou
     l.add (std::make_unique<juce::AudioParameterChoice> (Param { "grid", 1 }, "Grid", stuter::gridNames(), 4));
     l.add (std::make_unique<juce::AudioParameterChoice> (Param { "length", 1 }, "Length (bars)", stuter::lengthNames(), 2));
     l.add (std::make_unique<juce::AudioParameterChoice> (Param { "ramp", 1 }, "Ramp", stuter::rampNames(), 0));
+    l.add (std::make_unique<juce::AudioParameterChoice> (Param { "key", 1 }, "Key", stuter::keyNames(), 0));
     l.add (std::make_unique<juce::AudioParameterFloat> (Param { "fade_in", 1 }, "Fade In",
         juce::NormalisableRange<float> (0.0f, 20.0f, 0.1f), 1.0f, juce::AudioParameterFloatAttributes().withLabel ("ms")));
     l.add (std::make_unique<juce::AudioParameterFloat> (Param { "fade_out", 1 }, "Fade Out",
@@ -102,7 +103,7 @@ double StuterProcessor::effectiveBpm() const
 juce::String StuterProcessor::renderKey() const
 {
     juce::String k;
-    for (auto* id : { "grid", "length", "ramp", "fade_in", "fade_out", "stereo", "pitch", "hit" })
+    for (auto* id : { "grid", "length", "ramp", "key", "fade_in", "fade_out", "stereo", "pitch", "hit" })
         k << param (id) << '|';
     k << juce::String (effectiveBpm(), 2) << '|' << renderRate << '|' << sourceSerial;
     return k;
@@ -175,6 +176,7 @@ void StuterProcessor::refresh()
     s.stereoPct = apvts.getRawParameterValue ("stereo")->load();
     s.pitchSt = apvts.getRawParameterValue ("pitch")->load();
     s.hit = (int) apvts.getRawParameterValue ("hit")->load();
+    s.key = (int) apvts.getRawParameterValue ("key")->load();
     s.bpm = effectiveBpm();
     stuter::render (source, onsets, renderRate, s, rendered);
     ++renderSerial;
@@ -221,6 +223,8 @@ juce::String StuterProcessor::describeRender() const
     const int ramp = (int) apvts.getRawParameterValue ("ramp")->load();
     juce::String s = stuter::gridNames()[(int) apvts.getRawParameterValue ("grid")->load()];
     if (ramp > 0) s << " " << stuter::rampNames()[ramp];
+    const int key = (int) apvts.getRawParameterValue ("key")->load();
+    if (key > 0) s << " KEY " << stuter::keyNames()[key];
     s << juce::String::fromUTF8 (" \xc2\xb7 ") << stuter::lengthNames()[len] << (len <= 2 ? juce::String::fromUTF8 (" comp\xc3\xa1s") : juce::String::fromUTF8 (" compases")) << juce::String::fromUTF8 (" \xc2\xb7 ") << juce::String (effectiveBpm(), 1) << " BPM";
     return s;
 }

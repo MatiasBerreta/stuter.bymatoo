@@ -5,6 +5,7 @@ listo para arrastrar al arreglo.
 
 - Grilla 1/2 a 1/32 con tresillos, siempre al tempo de Ableton.
 - Rampa de velocidad por etapas (x2, x4, x8) y rampa de tono (±12 semitonos).
+- KEY: afina el zumbido de las repeticiones rápidas (20 Hz o más) a la nota elegida.
 - Fades sin clicks, paneo alternado, elección del golpe (anterior / siguiente).
 - Escuchar original y resultado, arrastrar a Ableton o exportar WAV.
 

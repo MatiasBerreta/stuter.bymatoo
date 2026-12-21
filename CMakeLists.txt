@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(STUTER_BYMATOO VERSION 1.0.0 LANGUAGES C CXX)
+project(STUTER_BYMATOO VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,7 +26,7 @@ if(MSVC)
     add_compile_options(/utf-8 /bigobj)
 endif()
 
-set(STUTER_VERSION 1.0.0)
+set(STUTER_VERSION 1.1.0)
 
 juce_add_plugin(StuterByMatoo
     VERSION ${STUTER_VERSION}

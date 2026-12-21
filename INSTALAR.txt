@@ -20,6 +20,10 @@ Uso
 4. LARGO: el fill dura 1/4, 1/2, 1, 2 o 4 compases.
 5. RAMPA: x2, x4 o x8 duplica la velocidad por etapas (1/8 -> 1/16 -> 1/32): el roll
    clasico de build. TONO hace que suba (o baje) hasta 12 semitonos a lo largo del fill.
+   KEY < >: cuando las repeticiones van tan rapido que suenan como un zumbido (20 Hz
+   o mas, por ejemplo el final de una rampa x8), las afina a la nota que elijas (C a B)
+   para que el zumbido quede en el tono del tema. Cada etapa sigue arrancando a tempo.
+   Arriba de KEY ves a que frecuencia quedo (por ejemplo "KEY - 55 Hz").
 6. GOLPE < >: elegis que golpe del sonido se repite (si el sonido tiene varios).
 7. FADE IN / FADE OUT: de gate seco a eco suave, siempre sin clicks.
    ESTEREO: cada repeticion va alternando izquierda y derecha.

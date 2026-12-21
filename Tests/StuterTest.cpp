@@ -183,6 +183,47 @@ int main()
     stuter::render (src, on, sr, sl, r);
     check (r.audio.getNumSamples() == 32000, "1/4 de compas a 90 BPM = 0,667 s (" + juce::String (r.audio.getNumSamples()) + ")");
 
+    // KEY: 1/32 con RAMPA x8 a 120 BPM -> etapas de 16, 32, 64 y 128 Hz; con KEY = A quedan en 16 (no zumba), 27,5, 55 y 110 Hz
+    stuter::Settings sk;
+    sk.bpm = 120.0; sk.grid = 6; sk.ramp = 3; sk.length = 2;
+    stuter::render (src, on, sr, sk, r);
+    const auto offStarts = r.starts;
+    check (r.buzzHz == 0.0 && offStarts.size() >= 2 && offStarts.back() - offStarts[offStarts.size() - 2] == 375,
+           "KEY OFF: el zumbido final queda en la grilla (128 Hz, cada 375 muestras)");
+    sk.key = 10;   // A
+    stuter::render (src, on, sr, sk, r);
+    check (std::abs (r.buzzHz - 110.0) < 1.0e-6, "KEY A: el zumbido mas rapido queda en La (110 Hz) (" + juce::String (r.buzzHz, 2) + " Hz)");
+    auto contains = [] (const std::vector<int>& v, int x) { return std::find (v.begin(), v.end(), x) != v.end(); };
+    check (contains (r.starts, 0) && contains (r.starts, 48000) && contains (r.starts, 72000) && contains (r.starts, 84000)
+               && r.starts.back() < 96000 && r.audio.getNumSamples() == 96000,
+           "KEY: cada etapa sigue arrancando en la grilla y el fill dura lo mismo");
+    bool tuned = true;
+    double maxErr = 0.0;
+    for (size_t i = 1; i < r.starts.size(); ++i)
+    {
+        const int a = r.starts[i - 1], b = r.starts[i];
+        if (a < 84000 || b >= 96000 - 437) continue;   // solo la ultima etapa, sin la repeticion cortada del final
+        const double err = std::abs ((b - a) - sr / 110.0);
+        maxErr = std::max (maxErr, err);
+        tuned = tuned && err <= 1.0;
+    }
+    bool stage1 = true;
+    for (size_t i = 1; i < r.starts.size(); ++i)
+        if (r.starts[i - 1] >= 48000 && r.starts[i] < 72000 - 1746)
+            stage1 = stage1 && std::abs ((r.starts[i] - r.starts[i - 1]) - sr / 27.5) <= 1.0;
+    bool stage0 = true;
+    for (size_t i = 1; i < r.starts.size() && r.starts[i] < 48000; ++i)
+        stage0 = stage0 && r.starts[i] - r.starts[i - 1] == 3000;
+    check (tuned && stage1 && stage0, "KEY A: repeticiones cada 436,4 muestras (110 Hz) y 1745,5 (27,5 Hz); lo que no zumba no cambia (error max "
+                                          + juce::String (maxErr, 2) + ")");
+    check (r.audio.getMagnitude (0, r.audio.getNumSamples()) <= juce::Decibels::decibelsToGain (-0.2f) + 1.0e-4f, "KEY: nunca pasa de -0,2 dBFS");
+    sk.key = 1;    // C
+    stuter::render (src, on, sr, sk, r);
+    check (std::abs (r.buzzHz - 440.0 * std::pow (2.0, -21.0 / 12.0)) < 1.0e-6, "KEY C: el zumbido queda en Do (130,81 Hz) (" + juce::String (r.buzzHz, 2) + " Hz)");
+    sk.ramp = 0; sk.grid = 4; sk.key = 10;
+    stuter::render (src, on, sr, sk, r);
+    check (r.buzzHz == 0.0 && r.starts.size() == 16 && r.starts[1] == 6000, "KEY sin zumbido (1/16 sin rampa): no cambia nada");
+
     std::printf ("\n=== Plugin ===\n");
     auto wavFile = writeWav (drums (44100.0), 44100.0, "stuter_test_drums.wav");
     auto proc = std::make_unique<StuterProcessor>();
@@ -256,11 +297,14 @@ int main()
     }
     setParam (*proc, "grid", 4.0f);
     setParam (*proc, "hit", 0.0f);
-    setParam (*proc, "ramp", 1.0f);
+    setParam (*proc, "ramp", 3.0f);
+    setParam (*proc, "key", 10.0f);
     setParam (*proc, "fade_out", 45.0f);
     setParam (*proc, "stereo", 35.0f);
     setParam (*proc, "pitch", 5.0f);
     proc->refresh();
+    check (std::abs (proc->getRender().buzzHz - 55.0) < 1.0e-6 && proc->describeRender().contains ("KEY A"),
+           "plugin: KEY A con 1/16 x8 a 128 BPM afina el zumbido a 55 Hz (" + proc->describeRender() + ")");
     std::unique_ptr<juce::AudioProcessorEditor> ed (proc->createEditor());
     proc->play (StuterProcessor::kResult);
     for (int b = 0; b < 40; ++b) { io.clear(); proc->processBlock (io, midi); }

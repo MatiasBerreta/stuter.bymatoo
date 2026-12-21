@@ -41,6 +41,22 @@ inline const juce::StringArray& rampNames()
     return a;
 }
 
+// KEY: cuando las repeticiones son tan rápidas que se oyen como un zumbido (20 Hz o más),
+// su velocidad se ajusta a la nota elegida (en la octava más cercana), así el zumbido queda afinado.
+inline const juce::StringArray& keyNames()
+{
+    static const juce::StringArray a { "OFF", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+    return a;
+}
+constexpr double buzzMinHz = 20.0;
+
+// frecuencia de la nota `key` (1 = C ... 12 = B) más cercana a `hz`
+inline double nearestKeyHz (int key, double hz)
+{
+    const double f0 = 440.0 * std::pow (2.0, ((juce::jlimit (1, 12, key) - 1) - 9) / 12.0);   // octava 4
+    return f0 * std::pow (2.0, std::round (std::log2 (hz / f0)));
+}
+
 struct Settings
 {
     int grid = 4;            // 1/16
@@ -52,6 +68,7 @@ struct Settings
     float pitchSt = 0.0f;    // -12..+12 semitonos al final del fill
     double bpm = 128.0;
     int hit = 0;             // qué golpe del sonido se repite
+    int key = 0;             // 0 = OFF, 1..12 = C..B
 };
 
 struct Render
@@ -61,6 +78,7 @@ struct Render
     double sliceMs = 0.0;               // largo de una repetición de la grilla elegida
     int hitUsed = 0, numHits = 0;
     float gain = 1.0f;                  // ganancia aplicada para no pasar de -0,2 dBFS
+    double buzzHz = 0.0;                // nota del zumbido más rápido afinado con KEY (0 = ninguno)
 };
 
 //==============================================================================
@@ -133,6 +151,7 @@ inline void render (const juce::AudioBuffer<float>& src, const std::vector<int>&
     out.numHits = (int) onsets.size();
     out.sliceMs = gridBeats (s.grid) * 60.0 / bpm * 1000.0;
     out.gain = 1.0f;
+    out.buzzHz = 0.0;
     if (src.getNumSamples() == 0 || onsets.empty() || total <= 0) { out.hitUsed = 0; return; }
 
     out.hitUsed = juce::jlimit (0, (int) onsets.size() - 1, s.hit);
@@ -155,6 +174,17 @@ inline void render (const juce::AudioBuffer<float>& src, const std::vector<int>&
         t += dur;
         slot *= 0.5;
     }
+
+    // KEY: las etapas que zumban repiten a la frecuencia de la nota (cada etapa sigue terminando en la grilla)
+    if (s.key > 0)
+        for (auto& st : stages)
+        {
+            const double hz = sr / st.slot;
+            if (hz < buzzMinHz) continue;
+            const double tuned = nearestKeyHz (s.key, hz);
+            st.slot = sr / tuned;
+            out.buzzHz = tuned;
+        }
 
     float* o[2] { out.audio.getWritePointer (0), out.audio.getWritePointer (1) };
     const double pi = juce::MathConstants<double>::pi;

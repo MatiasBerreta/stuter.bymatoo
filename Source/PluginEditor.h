@@ -87,6 +87,7 @@ private:
     juce::TextButton loadBtn { "CARGAR" }, exportBtn { "EXPORTAR" };
     juce::OwnedArray<juce::TextButton> gridBtns, rampBtns;
     juce::TextButton lenMinus { "-" }, lenPlus { "+" }, syncBtn { "SYNC" };
+    juce::TextButton keyPrev, keyNext;
     juce::TextButton hitPrev, hitNext, playOrig { "ORIGINAL" }, playRes { "RESULTADO" };
     juce::Slider bpm, fadeIn, fadeOut, stereo, pitch;
 
@@ -97,7 +98,7 @@ private:
     std::unique_ptr<juce::FileChooser> chooser;
     juce::TooltipWindow tips { this, 600 };
 
-    juce::Rectangle<int> sliceBox, lenBox, bpmBox, hitBox, statusArea;
+    juce::Rectangle<int> sliceBox, lenBox, bpmBox, hitBox, keyBox, statusArea;
     juce::String status;
     bool fileOver = false;
 
